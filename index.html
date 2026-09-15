@@ -165,59 +165,365 @@
         }
 
         /* ============================================================
-   LOADER
+   GLOBAL TEXTURE — film grain + scroll progress
    ============================================================ */
-        #loader {
+        .grain {
+            position: fixed;
+            inset: -120px;
+            z-index: 9000;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            animation: grainShift 7s steps(6) infinite;
+        }
+
+        @keyframes grainShift {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            20% {
+                transform: translate(-14px, 8px);
+            }
+
+            40% {
+                transform: translate(10px, -12px);
+            }
+
+            60% {
+                transform: translate(-8px, -6px);
+            }
+
+            80% {
+                transform: translate(12px, 10px);
+            }
+
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            z-index: 9500;
+            background: linear-gradient(90deg, var(--violet), var(--cyan));
+            box-shadow: 0 0 14px rgba(124, 106, 240, 0.6);
+            pointer-events: none;
+        }
+
+        /* ============================================================
+   INTRO GATE  — logo behind, portrait in a ring, name,
+   welcome line, and the "Let me introduce myself" button
+   ============================================================ */
+        #intro-gate {
             position: fixed;
             inset: 0;
             z-index: 20000;
-            background: var(--bg);
+            background: radial-gradient(circle at 50% 42%, #14161F 0%, var(--bg) 62%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 1.4rem;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
+            text-align: center;
+            padding: 2rem var(--edge);
+            overflow: hidden;
+            transition: opacity 0.4s ease;
         }
 
-        #loader.done {
-            opacity: 0;
-            visibility: hidden;
+        #intro-gate.gone {
+            display: none;
+        }
+
+        .gate-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: min(78vmin, 760px);
+            transform: translate(-50%, -50%);
+            opacity: 0.07;
+            filter: saturate(0) brightness(2);
+            pointer-events: none;
+            animation: gateLogoSpin 48s linear infinite;
+        }
+
+        @keyframes gateLogoSpin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .gate-glow {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            width: 62vmin;
+            height: 62vmin;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124, 106, 240, 0.30), transparent 62%);
+            filter: blur(60px);
             pointer-events: none;
         }
 
-        .loader-mark {
-            font-family: var(--font-display);
-            font-size: 2.2rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            color: var(--ink);
+        .gate-inner {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+            max-width: 620px;
         }
 
-        .loader-mark span {
+        .gate-portrait {
+            position: relative;
+            width: clamp(170px, 27vmin, 250px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .gate-portrait::before {
+            content: '';
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, var(--violet) 80deg, transparent 170deg, var(--cyan) 260deg, transparent 350deg);
+            filter: blur(6px);
+            opacity: 0.85;
+            animation: gateRing 7s linear infinite;
+        }
+
+        @keyframes gateRing {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .gate-portrait-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1px solid var(--line-strong);
+            background: linear-gradient(150deg, var(--surface-2), var(--surface));
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+            display: grid;
+            place-items: center;
+        }
+
+        .gate-portrait-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 15%;
+        }
+
+        .gate-monogram {
+            font-family: var(--font-display);
+            font-size: 3.4rem;
+            font-weight: 700;
+            color: var(--line-strong);
+        }
+
+        .gate-name {
+            font-size: clamp(2rem, 6vw, 3.1rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            margin-top: 0.6rem;
+        }
+
+        .gate-welcome {
+            color: var(--ink-dim);
+            font-size: clamp(0.98rem, 2.2vw, 1.12rem);
+            max-width: 42ch;
+        }
+
+        .gate-role {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
             color: var(--violet);
         }
 
-        .loader-bar {
-            width: 180px;
-            height: 2px;
-            background: var(--line);
-            border-radius: 2px;
-            overflow: hidden;
+        .gate-btn {
+            margin-top: 1.3rem;
+            padding: 0.95rem 2rem;
+            border-radius: 100px;
+            background: var(--ink);
+            color: var(--bg);
+            font-size: 0.92rem;
+            font-weight: 500;
+            font-family: var(--font-body);
+            transition: transform 0.3s, box-shadow 0.3s, background 0.3s, color 0.3s;
         }
 
-        .loader-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--violet), var(--cyan));
-            border-radius: 2px;
+        .gate-btn:hover {
+            transform: translateY(-2px);
+            background: var(--violet);
+            color: #fff;
+            box-shadow: 0 18px 44px rgba(124, 106, 240, 0.4);
         }
 
-        .loader-pct {
+        .gate-skip {
+            margin-top: 0.3rem;
             font-family: var(--font-mono);
             font-size: 0.72rem;
             color: var(--ink-faint);
-            letter-spacing: 0.06em;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .gate-skip:hover {
+            color: var(--ink);
+        }
+
+        /* ============================================================
+   INTRO REVEAL — the 3D card that opens after the click
+   ============================================================ */
+        #intro-reveal {
+            position: fixed;
+            inset: 0;
+            z-index: 19500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem var(--edge);
+            background: rgba(11, 12, 16, 0.92);
+            backdrop-filter: blur(10px);
+            perspective: 1400px;
+        }
+
+        #intro-reveal.on {
+            display: flex;
+        }
+
+        .ir-card {
+            position: relative;
+            width: min(760px, 100%);
+            border-radius: 24px;
+            padding: clamp(1.4rem, 3vw, 2.2rem);
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+            border: 1px solid var(--line-strong);
+            box-shadow: 0 50px 120px rgba(0, 0, 0, 0.7), 0 0 44px rgba(124, 106, 240, 0.18);
+            transform-style: preserve-3d;
+            display: grid;
+            grid-template-columns: 210px 1fr;
+            gap: clamp(1.2rem, 3vw, 2rem);
+            align-items: center;
+        }
+
+        .ir-photo {
+            position: relative;
+            aspect-ratio: 4/5;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: linear-gradient(150deg, var(--surface-2), var(--surface));
+            display: grid;
+            place-items: center;
+        }
+
+        .ir-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 15%;
+        }
+
+        .ir-scan {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 42%, rgba(63, 199, 224, 0.5) 50%, transparent 58%);
+            opacity: 0;
+        }
+
+        .ir-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--cyan);
+        }
+
+        .ir-name {
+            font-size: clamp(1.6rem, 4.2vw, 2.4rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+            margin: 0.35rem 0 0.15rem;
+        }
+
+        .ir-role {
+            font-family: var(--font-mono);
+            font-size: 0.86rem;
+            color: var(--violet);
+            margin-bottom: 0.9rem;
+        }
+
+        .ir-facts {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .ir-fact {
+            display: grid;
+            grid-template-columns: 108px 1fr;
+            gap: 0.6rem;
+            font-size: 0.9rem;
+            color: var(--ink-dim);
+            padding-bottom: 0.45rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .ir-fact span:first-child {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--ink-faint);
+        }
+
+        .ir-actions {
+            display: flex;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width:700px) {
+            .ir-card {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+
+            .ir-photo {
+                width: 150px;
+                aspect-ratio: 1;
+                border-radius: 50%;
+            }
+        }
+
+        /* résumé button (shared: intro card + hero) */
+        .btn-resume {
+            border: 1px solid var(--violet);
+            color: var(--ink);
+            background: var(--violet-soft);
+        }
+
+        .btn-resume:hover {
+            background: var(--violet);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(124, 106, 240, 0.32);
+        }
+
+        .btn-resume svg {
+            width: 15px;
+            height: 15px;
         }
 
         /* ============================================================
@@ -311,8 +617,11 @@
         .nav-mark-box img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
             display: block;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
         }
 
         .nav-mark-name {
@@ -442,11 +751,14 @@
         .eyebrow {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 9px;
             font-family: var(--font-mono);
             font-size: 0.78rem;
             color: var(--violet);
             margin-bottom: 1.3rem;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .eyebrow::before {
@@ -461,8 +773,9 @@
         .sec-heading {
             font-size: clamp(2rem, 3.6vw, 3rem);
             max-width: 680px;
-            margin-bottom: 1rem;
+            margin: 0 auto 1rem auto;
             line-height: 1.12;
+            text-align: center;
         }
 
         .sec-sub {
@@ -470,6 +783,9 @@
             max-width: 520px;
             font-size: 1.02rem;
             font-weight: 300;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: center;
         }
 
         .reveal {
@@ -506,6 +822,74 @@
             z-index: 0;
         }
 
+        /* soft aurora light-pools behind the 3D layer */
+        .hero-aurora {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.5;
+        }
+
+        .aurora-1 {
+            width: 46vw;
+            height: 46vw;
+            background: rgba(124, 106, 240, 0.22);
+            top: -14vw;
+            right: -6vw;
+            animation: auroraDrift 18s ease-in-out infinite;
+        }
+
+        .aurora-2 {
+            width: 38vw;
+            height: 38vw;
+            background: rgba(63, 199, 224, 0.14);
+            bottom: -14vw;
+            left: -8vw;
+            animation: auroraDrift 22s ease-in-out infinite reverse;
+        }
+
+        @keyframes auroraDrift {
+
+            0%,
+            100% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate3d(3vw, 4vw, 0) scale(1.08);
+            }
+        }
+
+        /* logo watermark sitting quietly behind the hero content */
+        .hero-logo-mark {
+            position: absolute;
+            right: -6vw;
+            bottom: -8vw;
+            width: 46vmin;
+            opacity: 0.05;
+            z-index: 0;
+            pointer-events: none;
+            filter: saturate(0) brightness(2);
+        }
+
+        /* vignette so the hero copy always stays readable over the 3D */
+        #hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 30% 50%, rgba(11, 12, 16, 0.72) 0%, rgba(11, 12, 16, 0.28) 45%, transparent 70%);
+        }
+
         .hero-grid {
             position: relative;
             z-index: 2;
@@ -529,7 +913,9 @@
             padding: 0.5rem 0.9rem 0.5rem 0.7rem;
             border: 1px solid var(--line);
             border-radius: 100px;
-            margin-bottom: 2rem;
+            margin-bottom: 1.6rem;
+            background: rgba(17, 19, 25, 0.5);
+            backdrop-filter: blur(8px);
         }
 
         .pulse-dot {
@@ -561,39 +947,72 @@
             }
         }
 
+        /* identity block — name first, then role */
+        .hero-identity {
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-name {
+            font-family: var(--font-display);
+            font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.08;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        .hero-role {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            color: var(--violet);
+            margin-top: 0.4rem;
+        }
+
+        .hero-role::before {
+            content: '';
+            width: 26px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--violet), transparent);
+        }
+
         .hero-headline {
-            font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+            max-width: 860px;
+            font-size: clamp(2.45rem, 4.8vw, 4.25rem);
             line-height: 1.04;
-            font-weight: 600;
-            letter-spacing: -0.02em;
+            font-weight: 700;
+            letter-spacing: -0.03em;
             margin-bottom: 1.6rem;
             color: var(--ink);
         }
 
         .hero-headline .accent-word {
-            background: linear-gradient(100deg, var(--violet), var(--cyan));
+            background: linear-gradient(100deg, #8876ff 8%, #4ebfe5 92%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
+            text-shadow: 0 0 24px rgba(63, 199, 224, 0.1);
         }
 
-        .hero-name-line {
-            font-family: var(--font-mono);
-            font-size: 1rem;
-            color: var(--ink-dim);
-            margin-bottom: 1.9rem;
+        /* masked line-reveal primitives used by the intro timeline */
+        .line-mask {
+            display: block;
+            overflow: hidden;
+            padding-bottom: 0.06em;
         }
 
-        .hero-name-line strong {
-            color: var(--ink);
-            font-weight: 500;
+        .line-in {
+            display: block;
         }
 
         .hero-desc {
             max-width: 480px;
             color: var(--ink-dim);
             font-size: 1.04rem;
-            margin-bottom: 2.4rem;
+            margin-bottom: 2.2rem;
             font-weight: 300;
         }
 
@@ -601,7 +1020,7 @@
             display: flex;
             gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 3rem;
+            margin-bottom: 2.6rem;
         }
 
         .btn {
@@ -658,27 +1077,54 @@
             color: var(--ink);
         }
 
-        /* Portrait panel */
+        /* Portrait panel — 3D stage */
         .portrait-wrap {
             position: relative;
             justify-self: center;
+            perspective: 1200px;
+        }
+
+        .portrait-halo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 125%;
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(124, 106, 240, 0.4) 70deg, transparent 150deg, rgba(63, 199, 224, 0.32) 240deg, transparent 320deg);
+            filter: blur(38px);
+            opacity: 0;
+            pointer-events: none;
+            animation: haloSpin 16s linear infinite;
+        }
+
+        @keyframes haloSpin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .portrait-stage {
+            position: relative;
+            transform-style: preserve-3d;
         }
 
         .portrait-panel {
-            width: min(340px, 100%);
+            width: min(380px, 100%);
             border-radius: 22px;
             padding: 1.1rem;
             position: relative;
-            background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
             border: 1px solid var(--line-strong);
             backdrop-filter: blur(20px);
             box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(124, 106, 240, 0.18);
-            transition: transform 0.15s ease-out, box-shadow 0.35s ease;
-            animation: floatCard 6s ease-in-out infinite;
+            transition: box-shadow 0.35s ease;
+            transform-style: preserve-3d;
         }
 
         .portrait-panel:hover {
-            box-shadow: 0 38px 110px rgba(0, 0, 0, 0.65), 0 0 28px rgba(124, 106, 240, 0.16);
+            box-shadow: 0 38px 110px rgba(0, 0, 0, 0.65), 0 0 34px rgba(124, 106, 240, 0.2);
         }
 
         .portrait-frame {
@@ -703,19 +1149,24 @@
             pointer-events: none;
         }
 
+        /* one-time scan sweep across the portrait as it lands */
+        .portrait-scan {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: linear-gradient(180deg, transparent 42%, rgba(63, 199, 224, 0.55) 50%, transparent 58%);
+            opacity: 0;
+        }
+
         .portrait-frame img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center 15%;
-            transform: scale(1.03);
+            object-position: center 18%;
+            transform: scale(1.01);
             position: relative;
             z-index: 0;
-        }
-
-        @keyframes floatCard {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
         }
 
         .portrait-monogram {
@@ -735,6 +1186,7 @@
             padding: 0.4rem 0.7rem;
             border-radius: 100px;
             border: 1px solid var(--line-strong);
+            z-index: 3;
         }
 
         .tag-tl {
@@ -765,6 +1217,13 @@
             font-family: var(--font-mono);
             font-size: 0.68rem;
             color: var(--violet);
+        }
+
+        .pm-exp {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--ink-faint);
+            text-align: right;
         }
 
         .hero-scroll-cue {
@@ -802,6 +1261,22 @@
             }
         }
 
+        /* --- intro staging: JS hides these, the timeline brings them back --- */
+        body.intro-armed .hero-status,
+        body.intro-armed .hero-desc,
+        body.intro-armed .hero-actions,
+        body.intro-armed .hero-socials,
+        body.intro-armed .hero-scroll-cue,
+        body.intro-armed .portrait-stage,
+        body.intro-armed header#site-nav {
+            opacity: 0;
+        }
+
+        body.intro-armed .hero-name .line-in,
+        body.intro-armed .hero-role .line-in {
+            transform: translateY(115%);
+        }
+
         @media (max-width:980px) {
             .hero-grid {
                 grid-template-columns: 1fr;
@@ -813,13 +1288,20 @@
                 margin-top: 1rem;
                 justify-self: start;
             }
+
+            #hero::after {
+                background: linear-gradient(180deg, rgba(11, 12, 16, 0.55), rgba(11, 12, 16, 0.3));
+            }
         }
 
         /* ============================================================
    ABOUT
    ============================================================ */
         #about {
-            background: var(--bg-raise);
+            background:
+                linear-gradient(180deg, rgba(17, 19, 25, 0.82), rgba(17, 19, 25, 0.96)),
+                url('assets/experience/development.png') center/cover no-repeat;
+            background-attachment: fixed;
         }
 
         .about-grid {
@@ -915,13 +1397,17 @@
    WORK / SOFTWARE SHOWCASE (cinematic scroll)
    ============================================================ */
         #showcase {
-            background: var(--bg);
+            background:
+                linear-gradient(180deg, rgba(11, 12, 16, 0.72), rgba(11, 12, 16, 0.92)),
+                url('assets/experience/workspace.png') center/cover no-repeat;
+            background-attachment: fixed;
             padding-top: 8rem;
         }
 
         .showcase-head {
             max-width: var(--container);
             margin: 0 auto 4rem;
+            text-align: center;
         }
 
         .showcase-stage {
@@ -1126,51 +1612,24 @@
         }
 
         /* ============================================================
-   CASE STUDY — B2B BAZAAR (cinematic 3D scroll scene)
+   CASE STUDY — self-playing showcase (starts automatically once
+   the section is in view; no scroll-scrubbing required)
    ============================================================ */
-        .cs-case-study {
-            padding: 0;
-            background: #000;
+        .case-study {
+            background:
+                linear-gradient(180deg, rgba(6, 7, 10, 0.94), rgba(6, 7, 10, 0.99)),
+                url('assets/experience/development.png') center/cover no-repeat;
+            background-attachment: fixed;
         }
 
-        .cs-pinwrap {
-            height: 520vh;
-            position: relative;
+        .cstudy-inner {
+            max-width: var(--container);
+            margin: 0 auto;
         }
 
-        .cs-pin {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            overflow: hidden;
-            background: radial-gradient(ellipse at 50% 30%, #101220, #000 75%);
-        }
-
-        .cs-canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .cs-hud {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .cs-hud-top {
-            position: absolute;
-            top: 2.6rem;
-            left: var(--edge);
-            opacity: 0;
-            transition: opacity 0.7s ease;
-        }
-
-        .cs-hud-top.in {
-            opacity: 1;
+        .cstudy-head {
+            max-width: 620px;
+            margin-bottom: 3rem;
         }
 
         .cs-eyebrow {
@@ -1178,226 +1637,184 @@
             font-family: var(--font-mono);
             font-size: 0.76rem;
             color: var(--cyan);
-            margin-bottom: 0.4rem;
-            letter-spacing: 0.04em;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.02em;
         }
 
         .cs-title {
             font-family: var(--font-display);
-            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            font-size: clamp(1.7rem, 3.2vw, 2.5rem);
             color: var(--ink);
+            margin-bottom: 0.6rem;
         }
 
-        .cs-annot {
-            position: absolute;
-            max-width: 230px;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.55s ease, transform 0.55s ease;
-        }
-
-        .cs-annot.in {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .cs-annot-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--violet);
-            box-shadow: 0 0 12px var(--violet);
-            margin-bottom: 0.5rem;
-        }
-
-        .cs-annot-body {
-            background: rgba(11, 12, 16, 0.82);
-            border: 1px solid var(--violet);
-            border-radius: 8px;
-            padding: 0.7rem 0.9rem;
-            backdrop-filter: blur(10px);
-        }
-
-        .cs-annot-body strong {
-            display: block;
-            font-family: var(--font-display);
-            font-size: 0.86rem;
-            color: var(--ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .cs-annot-body span {
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
+        .cstudy-sub {
             color: var(--ink-dim);
-            line-height: 1.45;
+            font-size: 1rem;
+            max-width: 52ch;
         }
 
-        .cs-annot-1 {
-            top: 24%;
-            left: 8%;
+        .cstudy-stage {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 3rem;
+            align-items: center;
         }
 
-        .cs-annot-2 {
-            bottom: 18%;
-            right: 8%;
-        }
-
-        .cs-labels {
-            position: absolute;
-            left: 50%;
-            bottom: 13%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            max-width: 82%;
-        }
-
-        .cs-label {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--ink);
-            background: rgba(21, 23, 31, 0.85);
+        /* device frame that cycles through the real screenshots */
+        .cstudy-frame {
+            border-radius: 16px;
+            padding: 1.1rem;
+            background: linear-gradient(160deg, var(--surface), var(--surface-2));
             border: 1px solid var(--line-strong);
-            padding: 0.42rem 0.85rem;
-            border-radius: 100px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(124, 106, 240, 0.1);
+        }
+
+        .cstudy-frame-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 0.9rem;
+            padding: 0 0.3rem;
+        }
+
+        .cstudy-frame-bar span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--line-strong);
+        }
+
+        .cstudy-frame-url {
+            margin-left: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--ink-faint);
+        }
+
+        .cstudy-frame-body {
+            position: relative;
+            aspect-ratio: 16/10;
+            border-radius: 10px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 20% 20%, var(--violet-soft), transparent 45%),
+                radial-gradient(circle at 80% 70%, var(--cyan-soft), transparent 45%),
+                var(--bg);
+            border: 1px solid var(--line);
+        }
+
+        .cstudy-slide-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             opacity: 0;
-            transform: translateY(10px) scale(0.92);
-            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: scale(1.015);
+            transition: opacity 0.85s ease, transform 5s ease;
         }
 
-        .cs-label.in {
+        .cstudy-slide-img.active {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: scale(1);
         }
 
-        .cs-arch {
+        .cstudy-placeholder {
             position: absolute;
             inset: 0;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            transition: opacity 0.9s ease;
-        }
-
-        .cs-arch.in {
-            opacity: 1;
-        }
-
-        .cs-arch-caption {
-            max-width: 50ch;
-            text-align: center;
-            color: var(--ink-dim);
-            font-size: 0.92rem;
-            margin-top: 2.2rem;
-            padding: 0 var(--edge);
-        }
-
-        .cs-arch-labels {
-            position: absolute;
-            inset: 0;
-        }
-
-        .cs-arch-node-label {
-            position: absolute;
-            left: 0;
-            top: 0;
             font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--ink);
-            background: rgba(11, 12, 16, 0.78);
-            border: 1px solid var(--line-strong);
-            padding: 0.45rem 0.85rem;
-            border-radius: 7px;
-            white-space: nowrap;
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.85);
-            transition: opacity 0.5s ease, transform 0.5s ease;
-        }
-
-        .cs-arch-node-label.in {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-        }
-
-        .cs-progress-cue {
-            position: absolute;
-            bottom: 2.2rem;
-            right: var(--edge);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 0.5rem;
-            font-family: var(--font-mono);
-            font-size: 0.66rem;
+            font-size: 0.8rem;
             color: var(--ink-faint);
-            letter-spacing: 0.05em;
+            text-align: center;
+            padding: 1rem;
         }
 
-        .cs-progress-bar {
-            width: 120px;
-            height: 2px;
-            background: var(--line);
+        /* progress dots / tabs */
+        .cstudy-dots {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .cstudy-dot {
+            width: 36px;
+            height: 4px;
             border-radius: 2px;
+            background: var(--line-strong);
+            transition: background 0.3s;
+            padding: 0;
+            position: relative;
             overflow: hidden;
         }
 
-        .cs-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--violet), var(--cyan));
+        .cstudy-dot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--violet);
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+
+        .cstudy-dot.active::after {
+            animation: cstudyFill var(--cstudy-interval, 4.2s) linear forwards;
+        }
+
+        @keyframes cstudyFill {
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        /* explanatory copy that swaps with each slide */
+        .cstudy-slide-text {
+            display: none;
+        }
+
+        .cstudy-slide-text.active {
+            display: block;
+            animation: cstudyFadeUp 0.6s ease;
+        }
+
+        @keyframes cstudyFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cstudy-tag {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--cyan);
+            margin-bottom: 0.55rem;
+        }
+
+        .cstudy-slide-text h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .cstudy-slide-text p {
+            color: var(--ink-dim);
+            font-size: 0.98rem;
+            max-width: 44ch;
         }
 
         @media (max-width:900px) {
-            .cs-pinwrap {
-                height: 440vh;
-            }
-
-            .cs-annot {
-                max-width: 170px;
-            }
-
-            .cs-annot-body strong {
-                font-size: 0.78rem;
-            }
-
-            .cs-annot-body span {
-                font-size: 0.68rem;
-            }
-
-            .cs-annot-1 {
-                top: 19%;
-                left: 5%;
-            }
-
-            .cs-annot-2 {
-                bottom: 24%;
-                right: 5%;
-            }
-
-            .cs-hud-top {
-                top: 1.7rem;
-            }
-
-            .cs-progress-cue {
-                display: none;
-            }
-        }
-
-        @media (prefers-reduced-motion:reduce) {
-            .cs-pinwrap {
-                height: auto;
-            }
-
-            .cs-pin {
-                position: relative;
-                height: 70vh;
-                min-height: 520px;
+            .cstudy-stage {
+                grid-template-columns: 1fr;
+                gap: 1.8rem;
             }
         }
 
@@ -1405,7 +1822,10 @@
    PROJECTS (case studies)
    ============================================================ */
         #projects {
-            background: var(--bg-raise);
+            background:
+                linear-gradient(180deg, rgba(17, 19, 25, 0.82), rgba(17, 19, 25, 0.96)),
+                url('assets/experience/development.png') center/cover no-repeat;
+            background-attachment: fixed;
         }
 
         .proj-list {
@@ -1494,7 +1914,10 @@
    EXPERIENCE TIMELINE
    ============================================================ */
         #experience {
-            background: var(--bg);
+            background:
+                linear-gradient(180deg, rgba(11, 12, 16, 0.78), rgba(11, 12, 16, 0.94)),
+                url('assets/experience/workspace.png') center/cover no-repeat;
+            background-attachment: fixed;
         }
 
         .timeline {
@@ -1604,7 +2027,10 @@
    TECH CONSTELLATION
    ============================================================ */
         #stack {
-            background: var(--bg-raise);
+            background:
+                linear-gradient(180deg, rgba(17, 19, 25, 0.82), rgba(17, 19, 25, 0.96)),
+                url('assets/experience/development.png') center/cover no-repeat;
+            background-attachment: fixed;
             overflow: hidden;
         }
 
@@ -1747,6 +2173,12 @@
             color: var(--ink-faint);
         }
 
+        @media (max-width:900px) {
+            .ai-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* ============================================================
    TERMINAL
    ============================================================ */
@@ -1863,7 +2295,10 @@
    CONTACT
    ============================================================ */
         #contact {
-            background: var(--bg-raise);
+            background:
+                linear-gradient(180deg, rgba(11, 12, 16, 0.7), rgba(11, 12, 16, 0.96)),
+                url('assets/experience/workspace.png') center/cover no-repeat;
+            background-attachment: fixed;
             text-align: center;
             position: relative;
             overflow: hidden;
@@ -1973,7 +2408,8 @@
         }
 
         footer p,
-        footer a {
+        footer a,
+        footer span {
             font-size: 0.8rem;
             color: var(--ink-faint);
             text-decoration: none;
@@ -2002,15 +2438,67 @@
 <body>
 
     <a href="#main" class="skip-link">Skip to content</a>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="scroll-progress" aria-hidden="true"></div>
     <div class="cur-dot" id="curDot" aria-hidden="true"></div>
     <div class="cur-ring" id="curRing" aria-hidden="true"></div>
 
-    <div id="loader" aria-hidden="true">
-        <div class="loader-mark">K<span>U</span></div>
-        <div class="loader-bar">
-            <div class="loader-bar-fill" id="loaderFill"></div>
+    <!-- ============ INTRO GATE ============ -->
+    <div id="intro-gate">
+        <img class="gate-logo" src="mylogo.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+        <div class="gate-glow" aria-hidden="true"></div>
+        <div class="gate-inner">
+            <div class="gate-portrait">
+                <div class="gate-portrait-frame">
+                    <img src="assets/profile/khushi.png" alt="Khushi Upadhyay"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="gate-monogram" style="display:none;">KU</span>
+                </div>
+            </div>
+            <h1 class="gate-name">Khushi Upadhyay</h1>
+            <div class="gate-role">Software Developer · Backend &amp; full stack</div>
+            <p class="gate-welcome">Welcome to my portfolio.</p>
+            <button class="gate-btn" id="gateBtn" type="button">Let me introduce myself</button>
+            <button class="gate-skip" id="gateSkip" type="button">Skip intro</button>
         </div>
-        <div class="loader-pct" id="loaderPct">Loading experience — 0%</div>
+    </div>
+
+    <!-- ============ INTRO REVEAL CARD ============ -->
+    <div id="intro-reveal" role="dialog" aria-label="Introduction">
+        <div class="ir-card" id="irCard">
+            <div class="ir-photo">
+                <img src="assets/profile/khushi.png" alt="Khushi Upadhyay" onerror="this.style.display='none'">
+                <span class="ir-scan" id="irScan" aria-hidden="true"></span>
+            </div>
+            <div class="ir-body">
+                <span class="ir-kicker" data-ir>Hello, I'm</span>
+                <h2 class="ir-name" data-ir>Khushi Upadhyay</h2>
+                <div class="ir-role" data-ir>Software Developer</div>
+                <div class="ir-facts">
+                    <div class="ir-fact" data-ir><span>Experience</span><span>2+ years building production
+                            systems</span></div>
+                    <div class="ir-fact" data-ir><span>Now at</span><span>PayzenPro Pvt Ltd, New Delhi</span></div>
+                    <div class="ir-fact" data-ir><span>Stack</span><span>Node.js, Express, MongoDB, React, Django</span>
+                    </div>
+                    <div class="ir-fact" data-ir><span>Shipped</span><span>48+ REST endpoints across 6+ production
+                            projects</span></div>
+                    <div class="ir-fact" data-ir><span>Based in</span><span>Jaunpur, Uttar Pradesh — open to
+                            remote</span></div>
+                </div>
+                <div class="ir-actions" data-ir>
+                    <button class="btn btn-primary" id="irEnter" type="button">Take me to the portfolio</button>
+                    <a class="btn btn-resume" href="assets/Khushi_Upadhyay_resume.pdf" download>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Download résumé
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 
     <header id="site-nav">
@@ -2044,15 +2532,47 @@
         <!-- HERO -->
         <section id="hero" aria-label="Introduction">
             <canvas id="hero-canvas" aria-hidden="true"></canvas>
+            <div class="hero-aurora" aria-hidden="true">
+                <span class="aurora-blob aurora-1"></span>
+                <span class="aurora-blob aurora-2"></span>
+            </div>
+            <img class="hero-logo-mark" src="mylogo.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
             <div class="hero-grid">
                 <div class="hero-copy">
-                    <div class="hero-status"><span class="pulse-dot"></span>2+ years experience • Rehoboth DigiTech (Sep 2024)
+                    <div class="hero-status"><span class="pulse-dot"></span>2+ years of experience • Rehoboth DigiTech
+                        (Sep
+                        2024)
                     </div>
-                    <h1 class="hero-headline">I build premium digital products that feel <span class="accent-word">polished, fast, and dependable.</span></h1>
-                    <div class="hero-name-line"><strong>Khushi Upadhyay</strong> — Software Developer</div>
-                    <p class="hero-desc">I design and ship backend systems, stack-driven web apps, and production-ready experiences for startups and businesses. My work blends clean engineering, performance thinking, and AI-augmented execution.</p>
+
+                    <p class="hero-headline">
+                        <span class="line-mask"><span class="line-in" data-intro="head">I build premium
+                                digital</span></span>
+                        <span class="line-mask"><span class="line-in" data-intro="head">products that feel</span></span>
+                        <span class="line-mask"><span class="line-in accent-word" data-intro="head">polished, fast,
+                                dependable.</span></span>
+                    </p>
+
+                    <div class="hero-identity">
+                        <h1 class="hero-name"><span class="line-mask"><span class="line-in" data-intro="name">Khushi
+                                    Upadhyay</span></span></h1>
+                        <div class="hero-role"><span class="line-mask"><span class="line-in" data-intro="role">Software
+                                    Developer</span></span></div>
+                    </div>
+
+                    <p class="hero-desc">I design and ship backend systems, stack-driven web apps, and production-ready
+                        experiences for startups and businesses. My work blends clean engineering, performance thinking,
+                        and AI-augmented execution.</p>
                     <div class="hero-actions">
                         <a href="#showcase" class="btn btn-primary">Explore my work</a>
+                        <a href="assets/Khushi_Upadhyay_resume.pdf" download class="btn btn-resume">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Download résumé
+                        </a>
                         <a href="#contact" class="btn btn-secondary">Get in touch</a>
                     </div>
                     <div class="hero-socials">
@@ -2063,18 +2583,23 @@
                     </div>
                 </div>
                 <div class="portrait-wrap">
-                    <div class="portrait-panel" id="portraitPanel">
-                        <span class="portrait-tag tag-tl">FULL STACK</span>
-                        <span class="portrait-tag tag-br">AI / BACKEND</span>
-                        <div class="portrait-frame">
-                            <img src="assets/profile/khushi.png" alt="Portrait of Khushi Upadhyay"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <span class="portrait-monogram" id="monogramFallback" style="display:none;">KU</span>
-                        </div>
-                        <div class="portrait-meta">
-                            <div>
-                                <div class="pm-name">Khushi Upadhyay</div>
-                                <div class="pm-role">Software Developer</div>
+                    <div class="portrait-halo" id="portraitHalo" aria-hidden="true"></div>
+                    <div class="portrait-stage" id="portraitStage">
+                        <div class="portrait-panel" id="portraitPanel">
+                            <span class="portrait-tag tag-tl">FULL STACK</span>
+                            <span class="portrait-tag tag-br">AI / BACKEND</span>
+                            <div class="portrait-frame">
+                                <img src="assets/profile/khushi.png" alt="Portrait of Khushi Upadhyay"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <span class="portrait-monogram" id="monogramFallback" style="display:none;">KU</span>
+                                <span class="portrait-scan" id="portraitScan" aria-hidden="true"></span>
+                            </div>
+                            <div class="portrait-meta">
+                                <div>
+                                    <div class="pm-name">Khushi Upadhyay</div>
+                                    <div class="pm-role">Software Developer</div>
+                                </div>
+                                <div class="pm-exp">2+ yrs<br>PayzenPro</div>
                             </div>
                         </div>
                     </div>
@@ -2096,9 +2621,22 @@
                     </div>
                 </div>
                 <div class="about-body">
-                    <p class="reveal">I’m a backend-focused full-stack developer with 2+ years of hands-on experience building reliable systems for startups and digital businesses. I currently work at <strong>PayzenPro Pvt Ltd</strong>, where I build the backend and admin layer for a B2B e-commerce mobile platform and contribute to StartSafe, a fintech EMI device-management app live on the Play Store.</p>
-                    <p class="reveal">My journey began with <strong>Rehoboth DigiTech Solution</strong> in <strong>September 2024</strong>, where I shipped production e-commerce platforms, worked across Django and React, and contributed to machine-learning projects including fraud detection and stock-market prediction models. I also run my own venture, <strong>PHONOTECH Technologies</strong>, alongside this.</p>
-                    <p class="reveal">My day-to-day stack is <strong>Node.js, Express, MongoDB and React</strong>, paired with DevOps work including Nginx, PM2 and GitHub Actions CI/CD on a Hostinger VPS. I use AI tools like Claude and GitHub Copilot to move faster, but the product and engineering decisions remain grounded in real business needs.</p>
+                    <p class="reveal">I’m a backend-focused full-stack developer with 2+ years of hands-on experience
+                        building reliable systems for startups and digital businesses. I currently work at
+                        <strong>PayzenPro Pvt Ltd</strong>, where I build the backend and admin layer for a B2B
+                        e-commerce mobile platform and contribute to StartSafe, a fintech EMI device-management app live
+                        on the Play Store.
+                    </p>
+                    <p class="reveal">My journey began with <strong>Rehoboth DigiTech Solution</strong> in
+                        <strong>September 2024</strong>, where I shipped production e-commerce platforms, worked across
+                        Django and React, and contributed to machine-learning projects including fraud detection and
+                        stock-market prediction models. I also run my own venture, <strong>PHONOTECH
+                            Technologies</strong>, alongside this.
+                    </p>
+                    <p class="reveal">My day-to-day stack is <strong>Node.js, Express, MongoDB and React</strong>,
+                        paired with DevOps work including Nginx, PM2 and GitHub Actions CI/CD on a Hostinger VPS. I use
+                        AI tools like Claude and GitHub Copilot to move faster, but the product and engineering
+                        decisions remain grounded in real business needs.</p>
                     <div class="meta-strip reveal">
                         <div class="meta-cell">
                             <div class="meta-num">2+</div>
@@ -2231,97 +2769,126 @@
             </div>
         </section>
 
-        <!-- B2B BAZAAR CASE STUDY (cinematic 3D scroll) -->
-        <section id="b2b-case-study" class="cs-case-study" aria-label="B2B Bazaar case study">
-            <div class="cs-pinwrap">
-                <div class="cs-pin">
-                    <canvas class="cs-canvas" aria-hidden="true"></canvas>
-                    <div class="cs-hud">
-                        <div class="cs-hud-top">
-                            <span class="cs-eyebrow">Case study — B2B Bazaar</span>
-                            <h2 class="cs-title">Inside the platform.</h2>
+        <!-- B2B BAZAAR CASE STUDY — auto-playing showcase, starts by itself when scrolled into view -->
+        <section id="b2b-case-study" class="case-study" aria-label="B2B Bazaar case study">
+            <div class="cstudy-inner">
+                <div class="cstudy-head">
+                    <span class="cs-eyebrow">Case study — B2B Bazaar</span>
+                    <h2 class="cs-title">Inside the platform.</h2>
+                    <p class="cstudy-sub">The admin dashboard, product catalogue, order pipeline and vendor mobile app
+                        — plays on its own as soon as this comes into view.</p>
+                </div>
+
+                <div class="cstudy-stage" data-autoshow data-interval="4200">
+                    <div class="cstudy-frame">
+                        <div class="cstudy-frame-bar">
+                            <span></span><span></span><span></span>
+                            <span class="cstudy-frame-url">admin.b2bbazaar.app</span>
                         </div>
-                        <div class="cs-annot cs-annot-1">
-                            <span class="cs-annot-dot"></span>
-                            <div class="cs-annot-body">
-                                <strong>Vendor pricing &amp; SKU list</strong>
-                                <span>Admin-side inventory control with Excel export, used to manage vendor catalog and
-                                    pricing.</span>
-                            </div>
+                        <div class="cstudy-frame-body">
+                            <img class="cstudy-slide-img active" data-slide="0"
+                                src="assets/projects/b2b-bazaar/dashboard.png" alt="B2B Bazaar admin dashboard"
+                                onerror="this.style.display='none'">
+                            <img class="cstudy-slide-img" data-slide="1" src="assets/projects/b2b-bazaar/products.png"
+                                alt="B2B Bazaar product management screen" onerror="this.style.display='none'">
+                            <img class="cstudy-slide-img" data-slide="2" src="assets/projects/b2b-bazaar/orders.png"
+                                alt="B2B Bazaar orders screen" onerror="this.style.display='none'">
+                            <img class="cstudy-slide-img" data-slide="3" src="assets/projects/b2b-bazaar/mobile-app.png"
+                                alt="B2B Bazaar mobile app screen" onerror="this.style.display='none'">
                         </div>
-                        <div class="cs-annot cs-annot-2">
-                            <span class="cs-annot-dot"></span>
-                            <div class="cs-annot-body">
-                                <strong>Razorpay + wallet checkout</strong>
-                                <span>Mixed wallet and gateway payment flow, with a custom cashback-offer system layered
-                                    on top.</span>
-                            </div>
+                    </div>
+
+                    <div class="cstudy-copy">
+                        <div class="cstudy-dots" role="tablist" aria-label="B2B Bazaar screens">
+                            <button class="cstudy-dot active" data-goto="0" aria-label="Admin dashboard"></button>
+                            <button class="cstudy-dot" data-goto="1" aria-label="Product management"></button>
+                            <button class="cstudy-dot" data-goto="2" aria-label="Orders"></button>
+                            <button class="cstudy-dot" data-goto="3" aria-label="Mobile app"></button>
                         </div>
-                        <div class="cs-labels">
-                            <span class="cs-label">48+ REST endpoints</span>
-                            <span class="cs-label">Node.js / Express</span>
-                            <span class="cs-label">MongoDB</span>
-                            <span class="cs-label">Socket.IO real-time</span>
-                            <span class="cs-label">Cloudinary media</span>
+
+                        <div class="cstudy-slide-text active" data-text="0">
+                            <span class="cstudy-tag">Admin dashboard</span>
+                            <h3>Everything an admin needs, at a glance.</h3>
+                            <p>Order volume, active vendors and pending approvals in one view — banners, pricing rules
+                                and cashback offers are all managed from here.</p>
                         </div>
-                        <div class="cs-arch">
-                            <div class="cs-arch-labels"></div>
-                            <p class="cs-arch-caption">The system behind the screen — a REST API in front of MongoDB,
-                                serving both the vendor-facing mobile app and this admin panel.</p>
+                        <div class="cstudy-slide-text" data-text="1">
+                            <span class="cstudy-tag">Product management</span>
+                            <h3>SKU-level control with bulk export.</h3>
+                            <p>Vendors manage pricing, stock and categories per SKU, with an Excel export built in for
+                                offline reconciliation and reporting.</p>
                         </div>
-                        <div class="cs-progress-cue">
-                            <span>scroll to explore</span>
-                            <div class="cs-progress-bar">
-                                <div class="cs-progress-fill"></div>
-                            </div>
+                        <div class="cstudy-slide-text" data-text="2">
+                            <span class="cstudy-tag">Orders</span>
+                            <h3>The full order lifecycle, tracked end to end.</h3>
+                            <p>From placement to Razorpay + wallet payment to dispatch — every status change is logged
+                                and visible to the vendor in real time via Socket.IO.</p>
+                        </div>
+                        <div class="cstudy-slide-text" data-text="3">
+                            <span class="cstudy-tag">Mobile app</span>
+                            <h3>The same catalogue, in a vendor's pocket.</h3>
+                            <p>A companion mobile app for vendors to browse the catalogue, place orders and track
+                                payments and cashback offers on the go.</p>
+                        </div>
+
+                        <div class="chip-row" style="margin-top:1.4rem;">
+                            <span class="chip">48+ REST endpoints</span><span class="chip">Node.js / Express</span><span
+                                class="chip">MongoDB</span><span class="chip">Socket.IO real-time</span><span
+                                class="chip">Cloudinary media</span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- STARTSAFE CASE STUDY (cinematic 3D scroll — same reusable component) -->
-        <section id="startsafe-case-study" class="cs-case-study" aria-label="StartSafe case study">
-            <div class="cs-pinwrap">
-                <div class="cs-pin">
-                    <canvas class="cs-canvas" aria-hidden="true"></canvas>
-                    <div class="cs-hud">
-                        <div class="cs-hud-top">
-                            <span class="cs-eyebrow">Case study — StartSafe</span>
-                            <h2 class="cs-title">Built for retailers.</h2>
+        <!-- STARTSAFE CASE STUDY — auto-playing showcase, same reusable component -->
+        <section id="startsafe-case-study" class="case-study" aria-label="StartSafe case study">
+            <div class="cstudy-inner">
+                <div class="cstudy-head">
+                    <span class="cs-eyebrow">Case study — StartSafe</span>
+                    <h2 class="cs-title">Built for retailers.</h2>
+                    <p class="cstudy-sub">The retailer-facing website and the companion mobile app — plays on its own
+                        as soon as this comes into view.</p>
+                </div>
+
+                <div class="cstudy-stage" data-autoshow data-interval="4800">
+                    <div class="cstudy-frame">
+                        <div class="cstudy-frame-bar">
+                            <span></span><span></span><span></span>
+                            <span class="cstudy-frame-url">startsafe.app</span>
                         </div>
-                        <div class="cs-annot cs-annot-1">
-                            <span class="cs-annot-dot"></span>
-                            <div class="cs-annot-body">
-                                <strong>Device lock status</strong>
-                                <span>Real-time EMI device lock/unlock state, core to the fintech device-management
-                                    flow.</span>
-                            </div>
+                        <div class="cstudy-frame-body">
+                            <img class="cstudy-slide-img active" data-slide="0"
+                                src="assets/projects/startsafe/dashboard.png" alt="StartSafe website dashboard"
+                                onerror="this.style.display='none'">
+                            <img class="cstudy-slide-img" data-slide="1" src="assets/projects/startsafe/app.png"
+                                alt="StartSafe mobile app screen" onerror="this.style.display='none'">
                         </div>
-                        <div class="cs-annot cs-annot-2">
-                            <span class="cs-annot-dot"></span>
-                            <div class="cs-annot-body">
-                                <strong>Subscription retailer view</strong>
-                                <span>A retailer-facing subscription feature I designed for StartSafe's B2B side.</span>
-                            </div>
+                    </div>
+
+                    <div class="cstudy-copy">
+                        <div class="cstudy-dots" role="tablist" aria-label="StartSafe screens">
+                            <button class="cstudy-dot active" data-goto="0" aria-label="Website"></button>
+                            <button class="cstudy-dot" data-goto="1" aria-label="Mobile app"></button>
                         </div>
-                        <div class="cs-labels">
-                            <span class="cs-label">Node.js / Express</span>
-                            <span class="cs-label">MongoDB</span>
-                            <span class="cs-label">MongoDB replica set</span>
-                            <span class="cs-label">REST APIs</span>
-                            <span class="cs-label">Live on Play Store</span>
+
+                        <div class="cstudy-slide-text active" data-text="0">
+                            <span class="cstudy-tag">Website</span>
+                            <h3>Device lock status, live on the retailer dashboard.</h3>
+                            <p>Retailers see real-time EMI device lock/unlock state and manage the
+                                subscription-retailer feature I designed for StartSafe's B2B side.</p>
                         </div>
-                        <div class="cs-arch">
-                            <div class="cs-arch-labels"></div>
-                            <p class="cs-arch-caption">A local MongoDB replica set backs the transaction flow — serving
-                                both the retailer app and the device-management logic underneath it.</p>
+                        <div class="cstudy-slide-text" data-text="1">
+                            <span class="cstudy-tag">Mobile app</span>
+                            <h3>The device-management app, live on the Play Store.</h3>
+                            <p>A local MongoDB replica set backs the transaction flow underneath — supporting the
+                                EMI lock/unlock logic customers interact with directly.</p>
                         </div>
-                        <div class="cs-progress-cue">
-                            <span>scroll to explore</span>
-                            <div class="cs-progress-bar">
-                                <div class="cs-progress-fill"></div>
-                            </div>
+
+                        <div class="chip-row" style="margin-top:1.4rem;">
+                            <span class="chip">Node.js / Express</span><span class="chip">MongoDB</span><span
+                                class="chip">MongoDB replica set</span><span class="chip">REST APIs</span><span
+                                class="chip">Live on Play Store</span>
                         </div>
                     </div>
                 </div>
@@ -2543,23 +3110,137 @@
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const isTouch = window.matchMedia('(pointer:coarse)').matches;
             const isMobile = window.innerWidth < 900;
+            const hasGSAP = !!(window.gsap);
 
-            /* ---------------- LOADER ---------------- */
-            const loader = document.getElementById('loader');
-            const fill = document.getElementById('loaderFill');
-            const pct = document.getElementById('loaderPct');
-            let p = 0;
-            const loadTimer = setInterval(() => {
-                p += Math.random() * 22;
-                if (p >= 100) { p = 100; clearInterval(loadTimer); }
-                fill.style.width = p + '%';
-                pct.textContent = 'Loading experience — ' + Math.floor(p) + '%';
-                if (p >= 100) {
-                    setTimeout(() => { loader.classList.add('done'); document.body.style.overflow = ''; }, 250);
-                }
-            }, 180);
+            /* Arm the intro only if we can actually animate it — otherwise the hero
+               renders normally with zero hidden content. */
+            const introEnabled = hasGSAP && !reduceMotion;
+            if (introEnabled) document.body.classList.add('intro-armed');
+
+            /* heroScene exposes a boot() the intro timeline can trigger */
+            let heroScene = null;
+
+            /* ---------------- INTRO GATE + REVEAL CARD ---------------- */
+            const gate = document.getElementById('intro-gate');
+            const gateBtn = document.getElementById('gateBtn');
+            const gateSkip = document.getElementById('gateSkip');
+            const reveal = document.getElementById('intro-reveal');
+            const irCard = document.getElementById('irCard');
+            const irScan = document.getElementById('irScan');
+            const irEnter = document.getElementById('irEnter');
+
             document.body.style.overflow = 'hidden';
-            setTimeout(() => { document.body.style.overflow = ''; }, 1600);
+
+            function openIntroCard() {
+                if (!introEnabled) { gate.classList.add('gone'); finishLoading(); return; }
+                const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
+                tl.to('.gate-inner', { y: -24, opacity: 0, duration: 0.5, ease: 'power2.in' })
+                    .to(gate, {
+                        opacity: 0, scale: 1.12, duration: 0.6,
+                        onComplete: () => { gate.classList.add('gone'); showRevealCard(); }
+                    }, '-=0.15');
+            }
+
+            function showRevealCard() {
+                reveal.classList.add('on');
+                const rows = reveal.querySelectorAll('[data-ir]');
+                const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+                tl.fromTo(reveal, { opacity: 0 }, { opacity: 1, duration: 0.4 })
+                    .fromTo(irCard,
+                        { opacity: 0, rotationY: -55, rotationX: 12, z: -520, scale: 0.86, transformPerspective: 1400 },
+                        { opacity: 1, rotationY: 0, rotationX: 0, z: 0, scale: 1, duration: 1.25, ease: 'expo.out' }, 0.1)
+                    .fromTo(irScan, { opacity: 0.9, yPercent: -100 },
+                        { yPercent: 100, duration: 0.8, ease: 'power2.inOut' }, 0.55)
+                    .to(irScan, { opacity: 0, duration: 0.2 }, '>-0.1')
+                    .fromTo(rows, { opacity: 0, y: 18 },
+                        { opacity: 1, y: 0, duration: 0.55, stagger: 0.09 }, 0.75);
+                reveal.addEventListener('mousemove', tiltCard);
+            }
+
+            function tiltCard(e) {
+                const r = irCard.getBoundingClientRect();
+                const x = (e.clientX - (r.left + r.width / 2)) / r.width;
+                const y = (e.clientY - (r.top + r.height / 2)) / r.height;
+                gsap.to(irCard, { rotationY: x * 8, rotationX: -y * 8, duration: 0.6, ease: 'power2.out' });
+            }
+
+            function closeRevealCard() {
+                if (!introEnabled) { reveal.classList.remove('on'); finishLoading(); return; }
+                reveal.removeEventListener('mousemove', tiltCard);
+                gsap.timeline({ onComplete: () => { reveal.classList.remove('on'); finishLoading(); } })
+                    .to(irCard, { rotationY: 26, z: -420, opacity: 0, scale: 0.9, duration: 0.7, ease: 'power3.in' })
+                    .to(reveal, { opacity: 0, duration: 0.4 }, '-=0.3');
+            }
+
+            gateBtn.addEventListener('click', openIntroCard);
+            gateSkip.addEventListener('click', () => { gate.classList.add('gone'); finishLoading(); });
+            irEnter.addEventListener('click', closeRevealCard);
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && reveal.classList.contains('on')) closeRevealCard();
+            });
+
+            /* ---------------- HERO INTRO TIMELINE ---------------- *
+             * Runs once the gate + reveal card sequence has finished (or was
+             * skipped). Order: the 3D world boots, portrait arrives out of
+             * depth with a scan sweep, then name, role, headline, rest of hero.
+             * ------------------------------------------------------ */
+            let introPlayed = false;
+            function finishLoading() {
+                if (introPlayed) return;
+                introPlayed = true;
+                document.body.style.overflow = '';
+                playIntro();
+            }
+
+            function playIntro() {
+                if (!introEnabled) return;
+                const stage = document.getElementById('portraitStage');
+                const halo = document.getElementById('portraitHalo');
+                const scan = document.getElementById('portraitScan');
+                const nameEl = document.querySelector('[data-intro="name"]');
+                const roleEl = document.querySelector('[data-intro="role"]');
+                const headLines = document.querySelectorAll('[data-intro="head"]');
+
+                if (heroScene && heroScene.boot) heroScene.boot();
+
+                const tl = gsap.timeline({
+                    defaults: { ease: 'power3.out' },
+                    onComplete: () => {
+                        document.body.classList.remove('intro-armed');
+                        /* idle float, handed over to GSAP so it never fights the tilt */
+                        gsap.to(stage, { y: -10, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+                    }
+                });
+
+                /* 1 — the frame arrives out of depth */
+                tl.fromTo(stage,
+                    { opacity: 0, z: -420, rotationY: -26, rotationX: 9, scale: 0.88, transformPerspective: 1200 },
+                    { opacity: 1, z: 0, rotationY: 0, rotationX: 0, scale: 1, duration: 1.35, ease: 'expo.out' }, 0.15);
+
+                /* halo blooms behind it */
+                tl.fromTo(halo, { opacity: 0, scale: 0.7 }, { opacity: 0.85, scale: 1, duration: 1.2 }, 0.3);
+
+                /* 2 — one scan sweep down the portrait, then it's gone for good */
+                tl.fromTo(scan,
+                    { opacity: 0.9, yPercent: -100 },
+                    { yPercent: 100, duration: 0.85, ease: 'power2.inOut' }, 0.75)
+                    .to(scan, { opacity: 0, duration: 0.25 }, '>-0.1');
+
+                /* 3 — reveal the primary headline before the identity */
+                tl.fromTo(headLines, { yPercent: 115 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.09 }, 0.95);
+
+                /* 4 — name, then role */
+                tl.fromTo(nameEl, { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 1.35);
+                tl.fromTo(roleEl, { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 1.5);
+
+                /* 5 — status pill and supporting content */
+                tl.to('.hero-status', { opacity: 1, duration: 0.6 }, 1.25)
+                    .to('.hero-desc', { opacity: 1, duration: 0.7 }, 1.85)
+                    .to('.hero-actions', { opacity: 1, duration: 0.7 }, 1.98)
+                    .to('.hero-socials', { opacity: 1, duration: 0.7 }, 2.08)
+                    .to('header#site-nav', { opacity: 1, duration: 0.7 }, 1.6)
+                    .to('.hero-scroll-cue', { opacity: 1, duration: 0.7 }, 2.25);
+            }
 
             /* ---------------- CURSOR ---------------- */
             if (!isTouch) {
@@ -2573,9 +3254,15 @@
                 });
             }
 
-            /* ---------------- NAV ---------------- */
+            /* ---------------- NAV + SCROLL PROGRESS ---------------- */
             const navEl = document.getElementById('site-nav');
-            window.addEventListener('scroll', () => { navEl.classList.toggle('scrolled', window.scrollY > 40); }, { passive: true });
+            const progressEl = document.getElementById('scroll-progress');
+            window.addEventListener('scroll', () => {
+                navEl.classList.toggle('scrolled', window.scrollY > 40);
+                const max = document.documentElement.scrollHeight - innerHeight;
+                progressEl.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+            }, { passive: true });
+
             const navToggle = document.getElementById('navToggle');
             const mobilePanel = document.getElementById('mobilePanel');
             navToggle.addEventListener('click', () => {
@@ -2599,26 +3286,38 @@
             }, { threshold: 0.4 });
             document.querySelectorAll('.mockframe').forEach(el => mockObserver.observe(el));
 
-            /* ---------------- PORTRAIT PARALLAX ---------------- */
+            /* ---------------- PORTRAIT TILT (user-driven) ---------------- */
             if (!isTouch && !reduceMotion) {
                 const panel = document.getElementById('portraitPanel');
-                document.getElementById('hero').addEventListener('mousemove', (e) => {
+                const hero = document.getElementById('hero');
+                let tx = 0, ty = 0, cx = 0, cy = 0, tilting = false;
+                hero.addEventListener('mousemove', (e) => {
                     const r = panel.getBoundingClientRect();
-                    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-                    const dx = (e.clientX - cx) / r.width, dy = (e.clientY - cy) / r.height;
-                    panel.style.transform = `rotateY(${dx * 7}deg) rotateX(${-dy * 7}deg)`;
+                    tx = (e.clientX - (r.left + r.width / 2)) / r.width;
+                    ty = (e.clientY - (r.top + r.height / 2)) / r.height;
+                    tilting = true;
                 });
-                document.getElementById('hero').addEventListener('mouseleave', () => { panel.style.transform = ''; });
+                hero.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
+                (function tiltLoop() {
+                    requestAnimationFrame(tiltLoop);
+                    if (!tilting) return;
+                    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+                    panel.style.transform = `perspective(1000px) rotateY(${cx * 9}deg) rotateX(${-cy * 9}deg)`;
+                })();
             }
 
-            /* ---------------- HERO THREE.JS SCENE ---------------- */
-            (function () {
-                if (typeof THREE === 'undefined') return;
+            /* ---------------- HERO THREE.JS SCENE ---------------- *
+             * Layered depth: a slow orbital core behind the portrait, wireframe
+             * solids drifting at different depths, a particle field, and faint
+             * link-lines. boot() flies the camera in when the gate flow clears.
+             * ---------------------------------------------------------------- */
+            heroScene = (function () {
+                if (typeof THREE === 'undefined') return null;
                 const canvas = document.getElementById('hero-canvas');
                 const scene = new THREE.Scene();
-                const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
-                camera.position.z = 20;
-                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 140);
+                camera.position.z = introEnabled ? 64 : 20;
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile });
                 renderer.setSize(innerWidth, innerHeight);
                 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.3 : 2));
 
@@ -2626,47 +3325,78 @@
                 scene.add(group);
 
                 const wireMat = (hex, op) => new THREE.MeshBasicMaterial({ color: hex, wireframe: true, transparent: true, opacity: op });
+
+                /* orbital core — three nested rings sitting behind the portrait side */
+                const core = new THREE.Group();
+                core.position.set(isMobile ? 0 : 8.2, isMobile ? 2 : 0.4, -7);
+                scene.add(core);
+                const ringDefs = [
+                    { r: 5.2, t: 0.035, col: 0x7C6AF0, op: 0.5, rx: 1.2, ry: 0.2, s: 0.16 },
+                    { r: 6.4, t: 0.025, col: 0x3FC7E0, op: 0.35, rx: 0.5, ry: 1.1, s: -0.11 },
+                    { r: 7.6, t: 0.018, col: 0x7C6AF0, op: 0.22, rx: 1.9, ry: 0.7, s: 0.07 }
+                ];
+                const rings = ringDefs.map(d => {
+                    const m = new THREE.Mesh(
+                        new THREE.TorusGeometry(d.r, d.t, 10, 96),
+                        new THREE.MeshBasicMaterial({ color: d.col, transparent: true, opacity: d.op })
+                    );
+                    m.rotation.set(d.rx, d.ry, 0);
+                    core.add(m);
+                    return { m, s: d.s };
+                });
+                const coreGlow = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.5, 22, 16),
+                    wireMat(0x7C6AF0, 0.22)
+                );
+                core.add(coreGlow);
+
+                /* drifting wireframe solids at varied depths */
                 const shapeDefs = [
-                    { geo: new THREE.IcosahedronGeometry(3.4, 0), col: 0x7C6AF0, x: 9, y: 3, z: -6, s: 0.16 },
-                    { geo: new THREE.TorusGeometry(4.6, 0.05, 14, 64), col: 0x3FC7E0, x: -9, y: -3, z: -9, s: 0.11 },
-                    { geo: new THREE.OctahedronGeometry(2.1, 0), col: 0x3FC7E0, x: 6, y: -6, z: -5, s: 0.24 },
-                    { geo: new THREE.IcosahedronGeometry(1.4, 0), col: 0x7C6AF0, x: -6, y: 6, z: -4, s: 0.3 },
+                    { geo: new THREE.IcosahedronGeometry(3.1, 0), col: 0x7C6AF0, x: -11, y: 4.2, z: -12, s: 0.16, op: 0.2 },
+                    { geo: new THREE.OctahedronGeometry(2.0, 0), col: 0x3FC7E0, x: 4.5, y: -6.4, z: -6, s: 0.24, op: 0.24 },
+                    { geo: new THREE.IcosahedronGeometry(1.3, 0), col: 0x3FC7E0, x: -6.5, y: -5.2, z: -4, s: 0.3, op: 0.22 },
+                    { geo: new THREE.TorusGeometry(2.4, 0.04, 10, 48), col: 0xE066A6, x: 12, y: -4.5, z: -14, s: 0.12, op: 0.18 }
                 ];
                 const meshCount = isMobile ? 2 : shapeDefs.length;
                 const meshes = shapeDefs.slice(0, meshCount).map(d => {
-                    const m = new THREE.Mesh(d.geo, wireMat(d.col, 0.22));
+                    const m = new THREE.Mesh(d.geo, wireMat(d.col, d.op));
                     m.position.set(d.x, d.y, d.z);
                     group.add(m);
-                    return { m, s: d.s };
+                    return { m, s: d.s, baseY: d.y };
                 });
 
-                const particleCount = isMobile ? 220 : 650;
+                /* particle field */
+                const particleCount = isMobile ? 240 : 780;
                 const pGeo = new THREE.BufferGeometry();
                 const pArr = new Float32Array(particleCount * 3);
                 for (let i = 0; i < particleCount; i++) {
-                    pArr[i * 3] = (Math.random() - 0.5) * 46;
-                    pArr[i * 3 + 1] = (Math.random() - 0.5) * 30;
-                    pArr[i * 3 + 2] = (Math.random() - 0.5) * 24;
+                    pArr[i * 3] = (Math.random() - 0.5) * 52;
+                    pArr[i * 3 + 1] = (Math.random() - 0.5) * 34;
+                    pArr[i * 3 + 2] = (Math.random() - 0.5) * 30;
                 }
                 pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
-                const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x9C9FAD, size: 0.055, transparent: true, opacity: 0.35 }));
+                const pMat = new THREE.PointsMaterial({ color: 0xB9BCCB, size: 0.06, transparent: true, opacity: 0.4 });
+                const pts = new THREE.Points(pGeo, pMat);
                 scene.add(pts);
 
-                // faint connecting lines between a few particle pairs (neural-network feel)
+                /* faint link-lines — a quiet nod to network/system work */
                 if (!isMobile) {
                     const lineGeo = new THREE.BufferGeometry();
                     const lineVerts = [];
-                    for (let i = 0; i < 26; i++) {
-                        const ax = (Math.random() - 0.5) * 30, ay = (Math.random() - 0.5) * 18, az = (Math.random() - 0.5) * 14;
+                    for (let i = 0; i < 30; i++) {
+                        const ax = (Math.random() - 0.5) * 32, ay = (Math.random() - 0.5) * 20, az = (Math.random() - 0.5) * 16;
                         lineVerts.push(ax, ay, az, ax + (Math.random() - 0.5) * 7, ay + (Math.random() - 0.5) * 7, az + (Math.random() - 0.5) * 7);
                     }
                     lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
-                    const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x7C6AF0, transparent: true, opacity: 0.12 }));
-                    scene.add(lines);
+                    scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x7C6AF0, transparent: true, opacity: 0.13 })));
                 }
 
                 let mxN = 0, myN = 0;
                 window.addEventListener('mousemove', e => { mxN = (e.clientX / innerWidth - 0.5) * 2; myN = -(e.clientY / innerHeight - 0.5) * 2; });
+
+                /* parallax on scroll — the world sinks slightly as you leave the hero */
+                let scrollN = 0;
+                window.addEventListener('scroll', () => { scrollN = Math.min(scrollY / innerHeight, 1); }, { passive: true });
 
                 let running = true;
                 document.addEventListener('visibilitychange', () => { running = !document.hidden; });
@@ -2676,11 +3406,22 @@
                     requestAnimationFrame(animate);
                     if (!running) return;
                     const t = clock.getElapsedTime();
-                    meshes.forEach(({ m, s }, i) => { m.rotation.x = t * s * (i % 2 ? 1 : -1); m.rotation.y = t * s * 0.7; });
-                    pts.rotation.y = t * 0.008;
+
+                    rings.forEach(({ m, s }, i) => { m.rotation.z = t * s; m.rotation.x += Math.sin(t * 0.12 + i) * 0.0006; });
+                    core.rotation.y = t * 0.05;
+                    coreGlow.rotation.y = -t * 0.3;
+                    coreGlow.rotation.x = t * 0.18;
+
+                    meshes.forEach(({ m, s, baseY }, i) => {
+                        m.rotation.x = t * s * (i % 2 ? 1 : -1);
+                        m.rotation.y = t * s * 0.7;
+                        m.position.y = baseY + Math.sin(t * 0.5 + i) * 0.45;
+                    });
+                    pts.rotation.y = t * 0.01;
+
                     if (!reduceMotion) {
-                        camera.position.x += (mxN * 1.6 - camera.position.x) * 0.03;
-                        camera.position.y += (myN * 1.6 - camera.position.y) * 0.03;
+                        camera.position.x += (mxN * 1.8 - camera.position.x) * 0.03;
+                        camera.position.y += (myN * 1.4 - scrollN * 4 - camera.position.y) * 0.03;
                     }
                     camera.lookAt(scene.position);
                     renderer.render(scene, camera);
@@ -2692,6 +3433,18 @@
                     camera.updateProjectionMatrix();
                     renderer.setSize(innerWidth, innerHeight);
                 });
+
+                return {
+                    boot() {
+                        if (!introEnabled) return;
+                        gsap.to(camera.position, { z: 20, duration: 2.1, ease: 'expo.out' });
+                        gsap.fromTo(pMat, { opacity: 0 }, { opacity: 0.4, duration: 1.8 });
+                        rings.forEach(({ m }, i) => {
+                            gsap.fromTo(m.scale, { x: 0.2, y: 0.2, z: 0.2 },
+                                { x: 1, y: 1, z: 1, duration: 1.6, delay: 0.15 * i, ease: 'expo.out' });
+                        });
+                    }
+                };
             })();
 
             /* ---------------- CONTACT THREE.JS (subtle sphere) ---------------- */
@@ -2705,13 +3458,16 @@
                 function size() { renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || 500); }
                 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 
-                const geo = new THREE.SphereGeometry(2.6, 26, 18);
-                const mat = new THREE.MeshBasicMaterial({ color: 0x7C6AF0, wireframe: true, transparent: true, opacity: 0.14 });
-                const sphere = new THREE.Mesh(geo, mat);
+                const sphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(2.6, 26, 18),
+                    new THREE.MeshBasicMaterial({ color: 0x7C6AF0, wireframe: true, transparent: true, opacity: 0.14 })
+                );
                 scene.add(sphere);
-                const geo2 = new THREE.SphereGeometry(3.05, 20, 14);
-                const mat2 = new THREE.MeshBasicMaterial({ color: 0x3FC7E0, wireframe: true, transparent: true, opacity: 0.08 });
-                scene.add(new THREE.Mesh(geo2, mat2));
+                const outer = new THREE.Mesh(
+                    new THREE.SphereGeometry(3.05, 20, 14),
+                    new THREE.MeshBasicMaterial({ color: 0x3FC7E0, wireframe: true, transparent: true, opacity: 0.08 })
+                );
+                scene.add(outer);
 
                 let ro = true;
                 const io = new IntersectionObserver(es => { es.forEach(e => { ro = e.isIntersecting; }); }, { threshold: 0.05 });
@@ -2727,23 +3483,13 @@
                     const t = clock.getElapsedTime();
                     sphere.rotation.y = t * 0.15;
                     sphere.rotation.x = t * 0.06;
+                    outer.rotation.y = -t * 0.09;
                     renderer.render(scene, camera);
                 }
                 loop();
             })();
 
-            /* ---------------- REUSABLE CINEMATIC CASE-STUDY SCENE ---------------- *
-             * One factory, instantiated per project below (B2B Bazaar, StartSafe, ...).
-             * Each instance is wrapped in its own try/catch so a failure in one
-             * project's scene (missing element, bad texture, etc.) cannot break the
-             * others or the rest of the portfolio.
-             * config = {
-             *   sectionId,            // section element id
-             *   imagePath,            // real screenshot path (falls back to placeholder if missing)
-             *   placeholderLabel,     // text shown on the placeholder texture
-             *   archNames             // 5-step verified architecture flow labels
-             * }
-             * ---------------------------------------------------------------------- */
+            /* ---------------- REUSABLE CINEMATIC CASE-STUDY SCENE ---------------- */
             function initCaseStudyScene(config) {
                 const section = document.getElementById(config.sectionId);
                 if (!section || typeof THREE === 'undefined') return;
@@ -2781,7 +3527,6 @@
                 }
                 sizeRenderer();
 
-                /* real screenshot plane, with an honest placeholder until the real file is in place */
                 function makePlaceholderTexture() {
                     const c = document.createElement('canvas'); c.width = 960; c.height = 600;
                     const ctx = c.getContext('2d');
@@ -2801,11 +3546,22 @@
                 screenMesh.position.set(0, 0, -2);
                 scene.add(screenMesh);
 
-                const bezelGeo = new THREE.PlaneGeometry(planeW + 0.5, planeH + 0.5);
                 const bezelMat = new THREE.MeshBasicMaterial({ color: 0x15171F, transparent: true, opacity: 0.9 });
-                const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
+                const bezelMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW + 0.5, planeH + 0.5), bezelMat);
                 bezelMesh.position.set(0, 0, -2.02);
                 scene.add(bezelMesh);
+
+                const glowRing = new THREE.Mesh(
+                    new THREE.RingGeometry(4.2, 5.9, 64),
+                    new THREE.MeshBasicMaterial({
+                        color: 0x7C6AF0,
+                        transparent: true,
+                        opacity: 0.12,
+                        side: THREE.DoubleSide
+                    })
+                );
+                glowRing.position.set(0, 0, -3.4);
+                scene.add(glowRing);
 
                 const edgesMat = new THREE.LineBasicMaterial({ color: 0x7C6AF0, transparent: true, opacity: 0.5 });
                 const edges = new THREE.LineSegments(new THREE.EdgesGeometry(planeGeo), edgesMat);
@@ -2818,12 +3574,12 @@
                     () => { /* real screenshot not present yet — placeholder texture stays */ }
                 );
 
-                /* architecture nodes revealed in the final phase */
                 const archNames = config.archNames || ['User / Mobile App', 'REST API', 'Node.js / Express', 'Database', 'Admin Panel'];
                 const archNodes = archNames.map((name, i) => {
-                    const geo = new THREE.IcosahedronGeometry(0.34, 0);
-                    const mat = new THREE.MeshBasicMaterial({ color: i % 2 ? 0x3FC7E0 : 0x7C6AF0, wireframe: true, transparent: true, opacity: 0 });
-                    const mesh = new THREE.Mesh(geo, mat);
+                    const mesh = new THREE.Mesh(
+                        new THREE.IcosahedronGeometry(0.34, 0),
+                        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x3FC7E0 : 0x7C6AF0, wireframe: true, transparent: true, opacity: 0 })
+                    );
                     mesh.position.set(0, 3.2 - i * 1.6, -2);
                     scene.add(mesh);
                     const label = document.createElement('div');
@@ -2836,8 +3592,7 @@
                 const linePositions = new Float32Array(archNodes.length * 3);
                 const lineGeo = new THREE.BufferGeometry();
                 lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-                const archLine = new THREE.Line(lineGeo, lineMat);
-                scene.add(archLine);
+                scene.add(new THREE.Line(lineGeo, lineMat));
                 function updateArchLineGeometry() {
                     archNodes.forEach((n, i) => {
                         linePositions[i * 3] = n.mesh.position.x;
@@ -2853,7 +3608,6 @@
                     progress = p;
                     if (progressFill) progressFill.style.width = (p * 100).toFixed(0) + '%';
 
-                    /* Phase A 0–0.22: camera dollies in from far away, screen flattens toward face-on */
                     const a = clamp01(mapRange(p, 0, 0.22, 0, 1));
                     camera.position.z = lerp(34, 3.4, easeOutCubic(a));
                     camera.position.y = lerp(1.2, 0, easeOutCubic(a));
@@ -2863,17 +3617,14 @@
                     edges.rotation.copy(screenMesh.rotation);
                     if (hudTop) hudTop.classList.toggle('in', p > 0.03);
 
-                    /* Phase B/C: highlighted regions + annotations */
                     if (annot1) annot1.classList.toggle('in', p > 0.24 && p < 0.62);
                     if (annot2) annot2.classList.toggle('in', p > 0.40 && p < 0.62);
 
-                    /* Phase D 0.58–0.78: technical labels stagger in */
                     labelEls.forEach((el, i) => {
                         const thresh = 0.58 + i * 0.03;
                         el.classList.toggle('in', p > thresh && p < 0.80);
                     });
 
-                    /* Phase E 0.78–1.0: morph from UI into backend architecture */
                     const e = clamp01(mapRange(p, 0.78, 1.0, 0, 1));
                     const screenOpacity = 1 - easeInCubic(e);
                     planeMat.opacity = screenOpacity;
@@ -2888,6 +3639,9 @@
                         camera.position.z = lerp(camera.position.z, 8, Math.min(e * 1.2, 1));
                         camera.position.y = lerp(camera.position.y, 0, e);
                     }
+
+                    glowRing.material.opacity = 0.08 + e * 0.22;
+                    glowRing.rotation.z = progress * 8;
 
                     archNodes.forEach((n, i) => {
                         const ne = clamp01(mapRange(e, i * 0.15, i * 0.15 + 0.35, 0, 1));
@@ -2948,8 +3702,6 @@
                 }
             }
 
-            /* Instantiate per project — each isolated so one broken scene can't take
-               down the others or the rest of the portfolio. */
             [
                 {
                     sectionId: 'b2b-case-study',
@@ -3002,8 +3754,12 @@
                     const w = wrap.clientWidth, h = wrap.clientHeight;
                     const rx = w * 0.42, ry = h * 0.42;
                     nodes.forEach(node => {
+                        const depth = (Math.sin(node.angle) + 1) / 2; /* 0 far, 1 near */
                         node.el.style.left = (w / 2 + Math.cos(node.angle) * rx) + 'px';
                         node.el.style.top = (h / 2 + Math.sin(node.angle) * ry * 0.62) + 'px';
+                        node.el.style.transform = 'translate(-50%,-50%) scale(' + (0.86 + depth * 0.22) + ')';
+                        node.el.style.opacity = (0.55 + depth * 0.45).toFixed(2);
+                        node.el.style.zIndex = Math.round(depth * 10);
                     });
                 }
                 layout();
@@ -3036,11 +3792,11 @@
             (function () {
                 const body = document.getElementById('termBody');
                 const lines = [
-                    { cmd: 'who AM I', out: 'Khushi Upadhyay' },
-                    { cmd: 'Role', out: 'Software Developer' },
-                    { cmd: 'Stack', out: 'Node.js · Express · MongoDB · React · Django · PostgreSQL' },
-                    { cmd: 'Focus', out: 'Backend systems · APIs · AI-augmented development' },
-                    { cmd: 'Status', out: 'Open to opportunities' },
+                    { cmd: 'whoami', out: 'Khushi Upadhyay' },
+                    { cmd: 'role', out: 'Software Developer' },
+                    { cmd: 'stack', out: 'Node.js · Express · MongoDB · React · Django · PostgreSQL' },
+                    { cmd: 'focus', out: 'Backend systems · APIs · AI-augmented development' },
+                    { cmd: 'status', out: 'Open to opportunities' },
                 ];
                 let started = false;
                 const obs = new IntersectionObserver(es => {
@@ -3072,6 +3828,7 @@
                             if (ci >= l.cmd.length) {
                                 clearInterval(t);
                                 setTimeout(() => {
+
                                     body.insertAdjacentHTML('beforeend', `<div class="out">${l.out}</div>`);
                                     li++;
                                     setTimeout(nextLine, 260);
@@ -3086,13 +3843,13 @@
             /* ---------------- GSAP SCROLLTRIGGER (subtle mock pan) ---------------- */
             if (window.gsap && window.ScrollTrigger && !reduceMotion) {
                 gsap.registerPlugin(ScrollTrigger);
-                document.querySelectorAll('.mockframe').forEach((frame, i) => {
-                    gsap.fromTo(frame, { y: 34, opacity: 0.85 }, {
-                        y: 0, opacity: 1, ease: 'none',
+                document.querySelectorAll('.mockframe').forEach((frame) => {
+                    gsap.fromTo(frame, { y: 34, opacity: 0.85, rotateX: 4 }, {
+                        y: 0, opacity: 1, rotateX: 0, ease: 'none',
                         scrollTrigger: { trigger: frame, start: 'top 85%', end: 'top 40%', scrub: 0.6 }
                     });
                 });
-                gsap.utils.toArray('.proj-row').forEach((row, i) => {
+                gsap.utils.toArray('.proj-row').forEach((row) => {
                     gsap.fromTo(row, { opacity: 0, y: 16 }, {
                         opacity: 1, y: 0, duration: 0.6, ease: 'power2.out',
                         scrollTrigger: { trigger: row, start: 'top 92%' }
